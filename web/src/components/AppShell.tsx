@@ -12,8 +12,8 @@ type NavItem = {
 const navItems: NavItem[] = [
   { to: "/", label: "Översikt", permissions: ["DASHBOARD_VIEW"] },
   { to: "/customers", label: "Kunder", permissions: ["CUSTOMERS_VIEW", "CUSTOMERS_MANAGE"] },
-  { to: "/bookings", label: "Bokningskalender", permissions: ["BOOKINGS_VIEW", "BOOKINGS_MANAGE"] },
   { to: "/invoices", label: "Fakturor", permissions: ["INVOICES_VIEW", "INVOICES_MANAGE"] },
+  { to: "/bookings", label: "Bokningskalender", permissions: ["BOOKINGS_VIEW", "BOOKINGS_MANAGE"] },
   { to: "/settings", label: "Inställningar", permissions: ["SETTINGS_VIEW", "SETTINGS_MANAGE", "EMPLOYEES_VIEW"] }
 ];
 
@@ -26,44 +26,40 @@ export const AppShell = () => {
   }
 
   const visibleItems = navItems.filter((item) => hasAnyPermission(user.permissions, item.permissions));
+  const currentLabel = visibleItems.find((item) => item.to === location.pathname)?.label ?? "Orderkraft";
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand-block">
-          <span className="brand-eyebrow">Intern driftplattform</span>
-          <h1>Orderkraft</h1>
-          <p>Planering, kunder, fakturor och administration i ett sammanhållet flöde.</p>
+      <header className="topbar-shell">
+        <div className="topbar-brand">
+          <span className="brand-eyebrow">Serviceapp</span>
+          <h1>Faktura- och arbetsordersystem</h1>
         </div>
-        <nav className="sidebar-nav">
-          {visibleItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === "/"}
-              className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
-            >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="sidebar-footer">
-          <div>
-            <strong>{user.fullName}</strong>
-            <div className="muted-text">{user.role === "ADMIN" ? "Admin" : "Medarbetare"}</div>
-          </div>
-          <button className="secondary-button" onClick={() => void logout()}>
+        <div className="topbar-actions">
+          <div className="user-pill">Inloggad: {user.username} ({user.role.toLowerCase()})</div>
+          <button className="logout-button" onClick={() => void logout()}>
             Logga ut
           </button>
         </div>
-      </aside>
+      </header>
+
+      <nav className="menu-grid">
+        {visibleItems.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === "/"}
+            className={({ isActive }) => `menu-tile ${isActive ? "active" : ""} ${item.to === "/settings" ? "menu-wide" : ""}`}
+          >
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
+
       <main className="content-shell">
-        <header className="content-header">
-          <div>
-            <div className="muted-text">Inloggad som {user.username}</div>
-            <h2>{visibleItems.find((item) => item.to === location.pathname)?.label ?? "Orderkraft"}</h2>
-          </div>
-        </header>
+        <div className="content-title-bar">
+          <h2>{currentLabel}</h2>
+        </div>
         <Outlet />
       </main>
     </div>

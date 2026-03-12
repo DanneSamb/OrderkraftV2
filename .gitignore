@@ -1,0 +1,8 @@
+﻿node_modules/
+server/dist/
+web/dist/
+data/*.db
+data/uploads/
+*.log
+server-start.out.log
+server-start.err.log
